@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ch1-housing-pwa-v2';
-const APP_SHELL = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'ch1-housing-pwa-v3';
+const APP_SHELL = ['/-.1/', '/-.1/index.html', '/-.1/manifest.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -24,7 +24,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  // ไม่แคชคำขอที่ส่งไปยัง Google Apps Script โดยตรง
   if (event.request.url.includes('script.google.com')) {
     return;
   }
