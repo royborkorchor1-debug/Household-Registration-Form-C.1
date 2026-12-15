@@ -10,16 +10,16 @@
   "lang": "th",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/jpeg",
+      "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/jpeg",
+      "purpose": "maskable"
     }
   ]
 }
