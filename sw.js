@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ch1-housing-pwa-v4';
+const CACHE_NAME = 'ch1-housing-pwa-v6';
 const APP_SHELL = ['/-.1/', '/-.1/index.html', '/-.1/manifest.json'];
 
 self.addEventListener('install', (event) => {
