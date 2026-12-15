@@ -14,16 +14,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ที่พักกำลังพล ช.1">
-  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg">
 
   <!-- Meta Tags สำหรับแชร์ลิงก์ผ่าน LINE / Social -->
   <meta name="description" content="ระบบสำรวจและปรับปรุงข้อมูลที่พักอาศัยของกำลังพล กองพลทหารช่างที่ 1 (ช.1)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ระบบสำรวจข้อมูลที่พักอาศัยของกำลังพล ช.1">
   <meta property="og:description" content="ระบบสำรวจและปรับปรุงข้อมูลที่พักอาศัยของกำลังพล ช.1">
+  <meta property="og:image" content="https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="icon" type="image/jpeg" href="https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg">
 
   <!-- ฟอนต์ภาษาไทย -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -68,18 +69,14 @@
       pointer-events: none;
     }
 
-    .spinner {
-      width: 48px;
-      height: 48px;
-      border: 4px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #38bdf8;
-      border-radius: 50%;
-      animation: spin 0.85s linear infinite;
-      margin-bottom: 20px;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    .loader-logo {
+      width: 88px;
+      height: 88px;
+      border-radius: 22px;
+      object-fit: cover;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.25);
     }
 
     .loader-title {
@@ -91,6 +88,20 @@
     .loader-sub {
       font-size: 0.875rem;
       color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 18px;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3.5px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     #fallback {
@@ -153,6 +164,14 @@
       display: flex;
     }
 
+    .banner-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
     .banner-text {
       flex: 1;
       font-size: 0.84rem;
@@ -202,9 +221,14 @@
 
   <!-- Loading Overlay -->
   <div id="loader">
-    <div class="spinner"></div>
+    <img
+      class="loader-logo"
+      src="https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg"
+      alt="โลโก้ระบบสำรวจข้อมูลที่พักอาศัยของกำลังพล ช.1"
+    >
     <div class="loader-title">ระบบสำรวจข้อมูลที่พักอาศัยของกำลังพล ช.1</div>
     <div class="loader-sub">กำลังเชื่อมต่อระบบ กรุณารอสักครู่...</div>
+    <div class="spinner"></div>
     <div id="fallback">
       <a class="fallback-btn" href="https://script.google.com/macros/s/AKfycbxHemN2DBJ6g1obtmkUr2wD42B1g8M9VTk3fxLrxgTFZj-072v2t9EVNd5jvzQtI6SlXw/exec">
         หากหน้าเว็บโหลดช้า คลิกเพื่อเปิดระบบโดยตรง
@@ -224,6 +248,11 @@
 
   <!-- แถบติดตั้งแอปบนหน้าจอหลัก -->
   <div id="installBanner">
+    <img
+      class="banner-icon"
+      src="https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg"
+      alt="ไอคอนแอป"
+    >
     <div class="banner-text" id="bannerText">
       <strong>ติดตั้งไว้บนหน้าจอหลัก</strong>
       เปิดใช้งานได้รวดเร็วเหมือนแอป
