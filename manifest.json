@@ -1,29 +1,29 @@
 {
-  "id": "./",
+  "id": "/-.1/",
   "name": "ระบบสำรวจข้อมูลที่พักอาศัยของกำลังพล ช.1",
   "short_name": "ที่พักกำลังพล ช.1",
   "description": "ระบบสำรวจและปรับปรุงข้อมูลที่พักอาศัยของกำลังพล กองพลทหารช่างที่ 1 (ช.1)",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/-.1/",
+  "scope": "/-.1/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "lang": "th",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "/-.1/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/-.1/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/-.1/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
