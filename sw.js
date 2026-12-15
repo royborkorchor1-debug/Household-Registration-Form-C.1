@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ch1-housing-pwa-v3';
+const CACHE_NAME = 'ch1-housing-pwa-v4';
 const APP_SHELL = ['/-.1/', '/-.1/index.html', '/-.1/manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -24,7 +24,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  if (event.request.url.includes('script.google.com')) {
+  // ข้ามการแคชสำหรับโดเมนภายนอกทั้งหมด (Google Apps Script, ฟอนต์, รูปฝาก)
+  if (new URL(event.request.url).origin !== self.location.origin) {
     return;
   }
 
