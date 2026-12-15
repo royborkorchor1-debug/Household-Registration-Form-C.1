@@ -6,7 +6,7 @@
   <title>ระบบสำรวจข้อมูลที่พักอาศัยของกำลังพล ช.1</title>
 
   <!-- PWA Manifest & Theme -->
-  <link rel="manifest" href="./manifest.json">
+  <link rel="manifest" href="/-.1/manifest.json">
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
 
@@ -14,18 +14,18 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ที่พักกำลังพล ช.1">
-  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="/-.1/icon-192.png">
 
   <!-- Meta Tags สำหรับแชร์ลิงก์ผ่าน LINE / Social -->
   <meta name="description" content="ระบบสำรวจและปรับปรุงข้อมูลที่พักอาศัยของกำลังพล กองพลทหารช่างที่ 1 (ช.1)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ระบบสำรวจข้อมูลที่พักอาศัยของกำลังพล ช.1">
   <meta property="og:description" content="ระบบสำรวจและปรับปรุงข้อมูลที่พักอาศัยของกำลังพล ช.1">
-  <link rel="icon" type="image/png" href="./icon-192.png">
-  
+  <meta property="og:image" content="https://royborkorchor1-debug.github.io/-.1/icon-512.png">
+
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="./icon-192.png">
-  
+  <link rel="icon" type="image/png" href="/-.1/icon-192.png">
+
   <!-- ฟอนต์ภาษาไทย -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -223,7 +223,8 @@
   <div id="loader">
     <img
       class="loader-logo"
-      src="https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg"
+      src="/-.1/icon-512.png"
+      onerror="this.onerror=null;this.src='https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg';"
       alt="โลโก้ระบบสำรวจข้อมูลที่พักอาศัยของกำลังพล ช.1"
     >
     <div class="loader-title">ระบบสำรวจข้อมูลที่พักอาศัยของกำลังพล ช.1</div>
@@ -250,7 +251,8 @@
   <div id="installBanner">
     <img
       class="banner-icon"
-      src="https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg"
+      src="/-.1/icon-192.png"
+      onerror="this.onerror=null;this.src='https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg';"
       alt="ไอคอนแอป"
     >
     <div class="banner-text" id="bannerText">
@@ -276,66 +278,4 @@
     let deferredPrompt = null;
 
     function hideLoader() {
-      if (isLoaded) return;
-      isLoaded = true;
-      loader.classList.add('hidden');
-      setTimeout(() => { loader.style.display = 'none'; }, 450);
-    }
-
-    iframe.addEventListener('load', hideLoader);
-    setTimeout(() => {
-      if (!isLoaded) fallback.classList.add('show');
-    }, 8000);
-
-    // 1. ลงทะเบียน Service Worker
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch((err) => {
-          console.warn('Service Worker registration failed:', err);
-        });
-      });
-    }
-
-    // 2. ตรวจสอบสถานะการเปิดแบบแอป (Standalone)
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches
-      || window.navigator.standalone === true;
-    const isDismissed = sessionStorage.getItem('pwa_banner_closed') === '1';
-
-    // สำหรับ Android / PC (Chrome, Edge)
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      if (!isStandalone && !isDismissed) {
-        installBanner.classList.add('show');
-      }
-    });
-
-    btnInstall.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      installBanner.classList.remove('show');
-    });
-
-    window.addEventListener('appinstalled', () => {
-      installBanner.classList.remove('show');
-      deferredPrompt = null;
-    });
-
-    // สำหรับ iOS Safari (แนะนำปุ่มแชร์ -> เพิ่มไปยังหน้าจอโฮม)
-    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const isSafari = /^((?!chrome|android|crios|fxios|line).)*safari/i.test(navigator.userAgent);
-    if (isIOS && isSafari && !isStandalone && !isDismissed) {
-      bannerText.innerHTML = '<strong>ติดตั้งไว้บนหน้าจอโฮม</strong>แตะปุ่ม "แชร์" ด้านล่าง แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"';
-      btnInstall.style.display = 'none';
-      installBanner.classList.add('show');
-    }
-
-    btnCloseBanner.addEventListener('click', () => {
-      installBanner.classList.remove('show');
-      sessionStorage.setItem('pwa_banner_closed', '1');
-    });
-  </script>
-</body>
-</html>
+      if (isLoaded
