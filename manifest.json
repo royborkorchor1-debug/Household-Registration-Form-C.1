@@ -10,7 +10,7 @@
   "lang": "th",
   "icons": [
     {
-      "src": "https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
