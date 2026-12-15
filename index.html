@@ -47,85 +47,46 @@
       font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    /* หน้าจอโหลดระหว่างรอ GAS ทำงาน */
-    #loader {
+    /* หน้าแรกแสดงเฉพาะโลโก้ก่อนเข้าสู่ระบบ */
+    #splash {
       position: fixed;
       inset: 0;
       z-index: 9999;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      text-align: center;
-      color: #ffffff;
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0369a1 100%);
-      transition: opacity 0.4s ease, visibility 0.4s ease;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
 
-    #loader.hidden {
+    #splash.hidden {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
 
-    .loader-logo {
-      width: 88px;
-      height: 88px;
-      border-radius: 22px;
+    .splash-logo {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
       object-fit: cover;
-      margin-bottom: 18px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      animation: logoIntro 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    .loader-title {
-      font-size: 1.15rem;
-      font-weight: 600;
-      margin-bottom: 6px;
+    @keyframes logoIntro {
+      0% {
+        opacity: 0;
+        transform: scale(0.86);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
     }
 
-    .loader-sub {
-      font-size: 0.875rem;
-      color: rgba(255, 255, 255, 0.8);
-      margin-bottom: 18px;
-    }
-
-    .spinner {
-      width: 34px;
-      height: 34px;
-      border: 3.5px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #38bdf8;
-      border-radius: 50%;
-      animation: spin 0.85s linear infinite;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .fallback-wrap {
-      margin-top: 22px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .fallback-btn {
-      display: inline-block;
-      padding: 9px 18px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 0.82rem;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    /* พื้นที่แสดงผล Google Apps Script */
+    /* พื้นที่แสดงผล Google Apps Script เต็มหน้าจอ */
     .app-frame {
       display: block;
       width: 100%;
@@ -136,7 +97,7 @@
       padding-bottom: env(safe-area-inset-bottom);
     }
 
-    /* แถบแนะนำติดตั้งแอป (PWA Install Banner) */
+    /* แถบแนะนำติดตั้งแอป (แสดงเฉพาะเมื่อยังไม่ติดตั้ง) */
     #installBanner {
       position: fixed;
       left: 12px;
@@ -217,26 +178,17 @@
 </head>
 <body>
 
-  <!-- Loading Overlay -->
-  <div id="loader">
+  <!-- หน้าแรกแสดงเฉพาะโลโก้ -->
+  <div id="splash">
     <img
-      class="loader-logo"
+      class="splash-logo"
       src="/-.1/icon-512.png"
       onerror="this.onerror=null;this.src='https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg';"
       alt="โลโก้ระบบสำรวจข้อมูลที่พักอาศัยของกำลังพล ช.1"
     >
-    <div class="loader-title">ระบบสำรวจข้อมูลที่พักอาศัยของกำลังพล ช.1</div>
-    <div class="loader-sub">กำลังเชื่อมต่อระบบ กรุณารอสักครู่...</div>
-    <div class="spinner"></div>
-    <div class="fallback-wrap">
-      <button type="button" class="fallback-btn" onclick="hideLoader()">เข้าสู่หน้าเว็บ</button>
-      <a class="fallback-btn" href="https://script.google.com/macros/s/AKfycbxHemN2DBJ6g1obtmkUr2wD42B1g8M9VTk3fxLrxgTFZj-072v2t9EVNd5jvzQtI6SlXw/exec">
-        เปิดลิงก์โดยตรง
-      </a>
-    </div>
   </div>
 
-  <!-- Iframe ครอบลิงก์ GAS -->
+  <!-- Iframe เปิดเข้าสู่ระบบ GAS -->
   <iframe
     id="gasFrame"
     class="app-frame"
@@ -265,28 +217,41 @@
   </div>
 
   <script>
-    const loader = document.getElementById('loader');
+    const splash = document.getElementById('splash');
     const iframe = document.getElementById('gasFrame');
     const installBanner = document.getElementById('installBanner');
     const bannerText = document.getElementById('bannerText');
     const btnInstall = document.getElementById('btnInstall');
     const btnCloseBanner = document.getElementById('btnCloseBanner');
 
-    let isLoaded = false;
+    let isEntered = false;
+    let isFrameReady = false;
+    let isMinTimePassed = false;
     let deferredPrompt = null;
 
-    function hideLoader() {
-      if (isLoaded) return;
-      isLoaded = true;
-      loader.classList.add('hidden');
-      setTimeout(() => { loader.style.display = 'none'; }, 450);
+    function enterApp() {
+      if (isEntered) return;
+      isEntered = true;
+      splash.classList.add('hidden');
+      setTimeout(() => {
+        splash.style.display = 'none';
+      }, 480);
     }
 
-    iframe.addEventListener('load', hideLoader);
-    iframe.addEventListener('error', hideLoader);
+    // แสดงโลโก้อย่างน้อย 1.4 วินาที เพื่อให้เห็นโลโก้ชัดเจนก่อนเข้าเว็บ
+    setTimeout(() => {
+      isMinTimePassed = true;
+      if (isFrameReady) enterApp();
+    }, 1400);
 
-    // บังคับปิดหน้าโหลดอัตโนมัติภายใน 3.5 วินาที ป้องกันหน้าจอค้างถาวร
-    setTimeout(hideLoader, 3500);
+    // เมื่อเว็บใน iframe โหลดเสร็จ
+    iframe.addEventListener('load', () => {
+      isFrameReady = true;
+      if (isMinTimePassed) enterApp();
+    });
+
+    // บังคับเข้าหน้าเว็บอัตโนมัติภายใน 3 วินาทีสูงสุด ป้องกันหน้าค้าง
+    setTimeout(enterApp, 3000);
 
     // 1. ลงทะเบียน Service Worker
     if ('serviceWorker' in navigator) {
@@ -302,6 +267,7 @@
       || window.navigator.standalone === true;
     const isDismissed = sessionStorage.getItem('pwa_banner_closed') === '1';
 
+    // สำหรับ Android / PC (Chrome, Edge)
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
@@ -323,6 +289,7 @@
       deferredPrompt = null;
     });
 
+    // สำหรับ iOS Safari
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isSafari = /^((?!chrome|android|crios|fxios|line).)*safari/i.test(navigator.userAgent);
     if (isIOS && isSafari && !isStandalone && !isDismissed) {
