@@ -104,27 +104,25 @@
       to { transform: rotate(360deg); }
     }
 
-    #fallback {
-      margin-top: 24px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.4s ease;
-    }
-
-    #fallback.show {
-      opacity: 1;
-      pointer-events: auto;
+    .fallback-wrap {
+      margin-top: 22px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
 
     .fallback-btn {
       display: inline-block;
-      padding: 10px 20px;
+      padding: 9px 18px;
       border-radius: 9999px;
       background: rgba(255, 255, 255, 0.15);
       border: 1px solid rgba(255, 255, 255, 0.35);
       color: #ffffff;
-      font-size: 0.85rem;
+      font-family: inherit;
+      font-size: 0.82rem;
       text-decoration: none;
+      cursor: pointer;
     }
 
     /* พื้นที่แสดงผล Google Apps Script */
@@ -230,9 +228,10 @@
     <div class="loader-title">ระบบสำรวจข้อมูลที่พักอาศัยของกำลังพล ช.1</div>
     <div class="loader-sub">กำลังเชื่อมต่อระบบ กรุณารอสักครู่...</div>
     <div class="spinner"></div>
-    <div id="fallback">
+    <div class="fallback-wrap">
+      <button type="button" class="fallback-btn" onclick="hideLoader()">เข้าสู่หน้าเว็บ</button>
       <a class="fallback-btn" href="https://script.google.com/macros/s/AKfycbxHemN2DBJ6g1obtmkUr2wD42B1g8M9VTk3fxLrxgTFZj-072v2t9EVNd5jvzQtI6SlXw/exec">
-        หากหน้าเว็บโหลดช้า คลิกเพื่อเปิดระบบโดยตรง
+        เปิดลิงก์โดยตรง
       </a>
     </div>
   </div>
@@ -268,7 +267,6 @@
   <script>
     const loader = document.getElementById('loader');
     const iframe = document.getElementById('gasFrame');
-    const fallback = document.getElementById('fallback');
     const installBanner = document.getElementById('installBanner');
     const bannerText = document.getElementById('bannerText');
     const btnInstall = document.getElementById('btnInstall');
@@ -278,4 +276,65 @@
     let deferredPrompt = null;
 
     function hideLoader() {
-      if (isLoaded
+      if (isLoaded) return;
+      isLoaded = true;
+      loader.classList.add('hidden');
+      setTimeout(() => { loader.style.display = 'none'; }, 450);
+    }
+
+    iframe.addEventListener('load', hideLoader);
+    iframe.addEventListener('error', hideLoader);
+
+    // บังคับปิดหน้าโหลดอัตโนมัติภายใน 3.5 วินาที ป้องกันหน้าจอค้างถาวร
+    setTimeout(hideLoader, 3500);
+
+    // 1. ลงทะเบียน Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/-.1/sw.js', { scope: '/-.1/' }).catch((err) => {
+          console.warn('Service Worker registration failed:', err);
+        });
+      });
+    }
+
+    // 2. ตรวจสอบสถานะการเปิดแบบแอป (Standalone)
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches
+      || window.navigator.standalone === true;
+    const isDismissed = sessionStorage.getItem('pwa_banner_closed') === '1';
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!isStandalone && !isDismissed) {
+        installBanner.classList.add('show');
+      }
+    });
+
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBanner.classList.remove('show');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installBanner.classList.remove('show');
+      deferredPrompt = null;
+    });
+
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isSafari = /^((?!chrome|android|crios|fxios|line).)*safari/i.test(navigator.userAgent);
+    if (isIOS && isSafari && !isStandalone && !isDismissed) {
+      bannerText.innerHTML = '<strong>ติดตั้งไว้บนหน้าจอโฮม</strong>แตะปุ่ม "แชร์" ด้านล่าง แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"';
+      btnInstall.style.display = 'none';
+      installBanner.classList.add('show');
+    }
+
+    btnCloseBanner.addEventListener('click', () => {
+      installBanner.classList.remove('show');
+      sessionStorage.setItem('pwa_banner_closed', '1');
+    });
+  </script>
+</body>
+</html>
