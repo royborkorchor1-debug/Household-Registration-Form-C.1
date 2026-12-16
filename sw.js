@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ch1-housing-pwa-v7';
+const CACHE_NAME = 'Household Registration Form V.7';
 const APP_SHELL = ['/-.1/', '/-.1/index.html', '/-.1/manifest.json'];
 
 self.addEventListener('install', (event) => {
