@@ -1,5 +1,5 @@
 const CACHE_NAME = 'ch1-housing-pwa-v9';
-const APP_SHELL = ['./', './index.html', './manifest.json'];
+const APP_SHELL = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -29,7 +29,10 @@ self.addEventListener('message', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
-  if (new URL(event.request.url).origin !== self.location.origin) {
+  const url = new URL(event.request.url);
+
+  // ข้ามโดเมนภายนอก และไม่แคช manifest.json เพื่อให้ Chrome เช็กชื่อ/ไอคอนใหม่ได้เสมอ
+  if (url.origin !== self.location.origin || url.pathname.endsWith('manifest.json')) {
     return;
   }
 
