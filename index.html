@@ -6,25 +6,25 @@
   <title>ระบบสำรวจข้อมูลที่พักอาศัยของกำลังพล ช.1</title>
 
   <!-- PWA Manifest & Theme -->
-  <link rel="manifest" href="/-.1/manifest.json">
+  <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
 
   <!-- สำหรับติดตั้งบนหน้าจอ iOS (Safari) -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="สำมะโนครัว ช.1">
-  <link rel="apple-touch-icon" href="/-.1/icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="ที่พักกำลังพล ช.1">
+  <link rel="apple-touch-icon" href="./icon-192.png">
 
   <!-- Meta Tags สำหรับแชร์ลิงก์ผ่าน LINE / Social -->
   <meta name="description" content="ระบบสำรวจและปรับปรุงข้อมูลที่พักอาศัยของกำลังพล กองพลทหารช่างที่ 1 (ช.1)">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ระบบสำรวจข้อมูลที่พักอาศัยของกำลังพล ช.1">
   <meta property="og:description" content="ระบบสำรวจและปรับปรุงข้อมูลที่พักอาศัยของกำลังพล ช.1">
-  <meta property="og:image" content="https://royborkorchor1-debug.github.io/-.1/icon-512.png">
+  <meta property="og:image" content="https://royborkorchor1-debug.github.io/Household-Registration-Form-C.1/icon-512.png">
 
   <!-- Favicon -->
-  <link rel="icon" type="image/png" href="/-.1/icon-192.png">
+  <link rel="icon" type="image/png" href="./icon-192.png">
 
   <!-- ฟอนต์ภาษาไทย -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,7 +227,7 @@
   <div id="splash">
     <img
       class="splash-logo"
-      src="/-.1/icon-512.png"
+      src="./icon-512.png"
       onerror="this.onerror=null;this.src='https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg';"
       alt="โลโก้ระบบสำรวจข้อมูลที่พักอาศัยของกำลังพล ช.1"
     >
@@ -247,7 +247,7 @@
   <div id="installBanner">
     <img
       class="banner-icon"
-      src="/-.1/icon-192.png"
+      src="./icon-192.png"
       onerror="this.onerror=null;this.src='https://img2.pic.in.th/Gemini_Generated_Image_69ezo969ezo969ez.jpeg';"
       alt="ไอคอนแอป"
     >
@@ -305,14 +305,23 @@
     }
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/-.1/sw.js', { scope: '/-.1/' }).then((reg) => {
-          // หากมีเวอร์ชันใหม่รอติดตั้งอยู่แล้ว
+      window.addEventListener('load', async () => {
+        // ลบ Service Worker เดิมที่ค้างจากชื่อโฟลเดอร์เก่า (-.1) อัตโนมัติ
+        try {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const oldReg of regs) {
+            if (oldReg.scope.includes('/-.1/')) {
+              await oldReg.unregister();
+            }
+          }
+        } catch (e) {}
+
+        // ลงทะเบียน Service Worker ในโฟลเดอร์ปัจจุบัน
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
           if (reg.waiting) {
             showUpdateUI(reg.waiting);
           }
 
-          // เมื่อตรวจพบไฟล์ sw.js เวอร์ชันใหม่บน GitHub
           reg.addEventListener('updatefound', () => {
             const newWorker = reg.installing;
             if (!newWorker) return;
@@ -323,10 +332,9 @@
             });
           });
 
-          // เช็กอัปเดตทุกครั้งที่ผู้ใช้สลับกลับมาเปิดแอป
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
-              reg.update();
+              reg.update().catch(() => {});
             }
           });
         }).catch((err) => {
@@ -334,7 +342,6 @@
         });
       });
 
-      // รีโหลดหน้าเว็บอัตโนมัติทันทีที่ Service Worker ใหม่เข้าควบคุม
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (isRefreshing) return;
         isRefreshing = true;
