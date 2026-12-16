@@ -47,7 +47,7 @@
       font-family: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    /* หน้าแรกแสดงเฉพาะโลโก้ก่อนเข้าสู่ระบบ */
+    /* หน้าแรกแสดงเฉพาะโลโก้ */
     #splash {
       position: fixed;
       inset: 0;
@@ -76,17 +76,11 @@
     }
 
     @keyframes logoIntro {
-      0% {
-        opacity: 0;
-        transform: scale(0.86);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1);
-      }
+      0% { opacity: 0; transform: scale(0.86); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
-    /* พื้นที่แสดงผล Google Apps Script เต็มหน้าจอ */
+    /* พื้นที่แสดงผล Google Apps Script */
     .app-frame {
       display: block;
       width: 100%;
@@ -97,7 +91,46 @@
       padding-bottom: env(safe-area-inset-bottom);
     }
 
-    /* แถบแนะนำติดตั้งแอป (แสดงเฉพาะเมื่อยังไม่ติดตั้ง) */
+    /* แถบแจ้งเตือนอัปเดตเวอร์ชันใหม่ */
+    #updateBanner {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      z-index: 9500;
+      max-width: 460px;
+      margin: 0 auto;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    #updateBanner.show {
+      display: flex;
+    }
+
+    .btn-update {
+      padding: 7px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #10b981;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* แถบแนะนำติดตั้งแอป */
     #installBanner {
       position: fixed;
       left: 12px;
@@ -178,6 +211,18 @@
 </head>
 <body>
 
+  <!-- แถบแจ้งเตือนเมื่อมีอัปเดตเวอร์ชันใหม่ -->
+  <div id="updateBanner">
+    <div class="banner-text">
+      <strong>มีอัปเดตเวอร์ชันใหม่</strong>
+      กดอัปเดตเพื่อใช้งานเวอร์ชันล่าสุด
+    </div>
+    <div class="banner-actions">
+      <button type="button" class="btn-update" id="btnUpdateApp">อัปเดตตอนนี้</button>
+      <button type="button" class="btn-close" id="btnCloseUpdate" aria-label="ปิด">×</button>
+    </div>
+  </div>
+
   <!-- หน้าแรกแสดงเฉพาะโลโก้ -->
   <div id="splash">
     <img
@@ -219,6 +264,9 @@
   <script>
     const splash = document.getElementById('splash');
     const iframe = document.getElementById('gasFrame');
+    const updateBanner = document.getElementById('updateBanner');
+    const btnUpdateApp = document.getElementById('btnUpdateApp');
+    const btnCloseUpdate = document.getElementById('btnCloseUpdate');
     const installBanner = document.getElementById('installBanner');
     const bannerText = document.getElementById('bannerText');
     const btnInstall = document.getElementById('btnInstall');
@@ -228,46 +276,91 @@
     let isFrameReady = false;
     let isMinTimePassed = false;
     let deferredPrompt = null;
+    let waitingWorker = null;
+    let isRefreshing = false;
 
     function enterApp() {
       if (isEntered) return;
       isEntered = true;
       splash.classList.add('hidden');
-      setTimeout(() => {
-        splash.style.display = 'none';
-      }, 480);
+      setTimeout(() => { splash.style.display = 'none'; }, 480);
     }
 
-    // แสดงโลโก้อย่างน้อย 1.4 วินาที เพื่อให้เห็นโลโก้ชัดเจนก่อนเข้าเว็บ
     setTimeout(() => {
       isMinTimePassed = true;
       if (isFrameReady) enterApp();
     }, 1400);
 
-    // เมื่อเว็บใน iframe โหลดเสร็จ
     iframe.addEventListener('load', () => {
       isFrameReady = true;
       if (isMinTimePassed) enterApp();
     });
 
-    // บังคับเข้าหน้าเว็บอัตโนมัติภายใน 3 วินาทีสูงสุด ป้องกันหน้าค้าง
     setTimeout(enterApp, 3000);
 
-    // 1. ลงทะเบียน Service Worker
+    // 1. ลงทะเบียน Service Worker และระบบตรวจจับอัปเดต
+    function showUpdateUI(worker) {
+      waitingWorker = worker;
+      updateBanner.classList.add('show');
+    }
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/-.1/sw.js', { scope: '/-.1/' }).catch((err) => {
+        navigator.serviceWorker.register('/-.1/sw.js', { scope: '/-.1/' }).then((reg) => {
+          // หากมีเวอร์ชันใหม่รอติดตั้งอยู่แล้ว
+          if (reg.waiting) {
+            showUpdateUI(reg.waiting);
+          }
+
+          // เมื่อตรวจพบไฟล์ sw.js เวอร์ชันใหม่บน GitHub
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                showUpdateUI(newWorker);
+              }
+            });
+          });
+
+          // เช็กอัปเดตทุกครั้งที่ผู้ใช้สลับกลับมาเปิดแอป
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+              reg.update();
+            }
+          });
+        }).catch((err) => {
           console.warn('Service Worker registration failed:', err);
         });
       });
+
+      // รีโหลดหน้าเว็บอัตโนมัติทันทีที่ Service Worker ใหม่เข้าควบคุม
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (isRefreshing) return;
+        isRefreshing = true;
+        window.location.reload();
+      });
     }
 
-    // 2. ตรวจสอบสถานะการเปิดแบบแอป (Standalone)
+    btnUpdateApp.addEventListener('click', () => {
+      if (!waitingWorker) {
+        window.location.reload();
+        return;
+      }
+      btnUpdateApp.textContent = 'กำลังอัปเดต...';
+      btnUpdateApp.disabled = true;
+      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+    });
+
+    btnCloseUpdate.addEventListener('click', () => {
+      updateBanner.classList.remove('show');
+    });
+
+    // 2. ตรวจสอบสถานะการติดตั้งแอป
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches
       || window.navigator.standalone === true;
     const isDismissed = sessionStorage.getItem('pwa_banner_closed') === '1';
 
-    // สำหรับ Android / PC (Chrome, Edge)
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
@@ -289,7 +382,6 @@
       deferredPrompt = null;
     });
 
-    // สำหรับ iOS Safari
     const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isSafari = /^((?!chrome|android|crios|fxios|line).)*safari/i.test(navigator.userAgent);
     if (isIOS && isSafari && !isStandalone && !isDismissed) {
